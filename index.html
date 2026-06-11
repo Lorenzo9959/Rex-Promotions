@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAP Sales Cloud – Campari Promotions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: "72", "SAP 72", -apple-system, Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            background: #f5f6fa;
+            color: #1d2d3e;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ── TOP NAV ── */
+        .top-nav {
+            background: #1a2b4a;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .nav-hamburger { font-size: 17px; cursor: pointer; color: rgba(255,255,255,.7); }
+        .nav-brand { display: flex; align-items: center; gap: 8px; }
+        .nav-brand .sap-logo {
+            background: #0070f2; color: white; font-weight: 700;
+            font-size: 13px; padding: 2px 7px; border-radius: 2px;
+        }
+        .nav-brand .app-name { color: white; font-size: 13px; opacity: .9; }
+        .nav-search {
+            flex: 1; max-width: 480px; margin-left: 16px;
+            display: flex; align-items: center;
+            background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+            border-radius: 4px; padding: 4px 10px; gap: 8px;
+        }
+        .nav-search input {
+            background: none; border: none; outline: none;
+            color: white; font-size: 13px; width: 100%;
+        }
+        .nav-search input::placeholder { color: rgba(255,255,255,.45); }
+        .nav-search .si { color: rgba(255,255,255,.55); font-size: 12px; }
+        .nav-search .divider { border-left: 1px solid rgba(255,255,255,.2); height: 14px; }
+        .nav-actions { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+        .nav-actions i { color: rgba(255,255,255,.65); font-size: 16px; cursor: pointer; }
+        .nav-actions i:hover { color: white; }
+        .nav-avatar {
+            width: 30px; height: 30px; border-radius: 50%;
+            background: linear-gradient(135deg, #c41e3a, #8b0000);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 11px; font-weight: 700; cursor: pointer;
+        }
+
+        /* ── BREADCRUMB TABS ── */
+        .bc-bar {
+            background: white; border-bottom: 1px solid #e0e0e0;
+            height: 36px; display: flex; align-items: stretch;
+            flex-shrink: 0;
+        }
+        .bc-tab {
+            display: flex; align-items: center; padding: 0 14px; gap: 5px;
+            font-size: 13px; color: #6b7280; cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        .bc-tab i { font-size: 11px; }
+        .bc-tab:hover { color: #0070f2; }
+        .bc-tab.active { color: #1d2d3e; font-weight: 500; border-bottom-color: #0070f2; }
+        .bc-sep { color: #d1d5db; font-size: 11px; align-self: center; }
+        .bc-close { font-size: 10px; color: #9ca3af; margin-left: 4px; }
+        .bc-close:hover { color: #374151; }
+
+        /* ── MAIN LAYOUT ── */
+        .main-layout { display: flex; flex: 1; overflow: hidden; }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width: 282px; background: #1a2b4a; color: white;
+            display: flex; flex-direction: column;
+            overflow-y: auto; flex-shrink: 0;
+        }
+        .sb-header {
+            padding: 11px 14px 10px; border-bottom: 1px solid rgba(255,255,255,.1);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .sb-header-title { font-size: 14px; font-weight: 600; }
+        .sb-header-right { display: flex; align-items: center; gap: 10px; }
+        .status-btn {
+            display: flex; align-items: center; gap: 4px;
+            font-size: 11px; color: rgba(255,255,255,.75);
+            border: 1px solid rgba(255,255,255,.25); border-radius: 3px;
+            padding: 3px 8px; cursor: pointer;
+        }
+        .sb-header-right > i { color: rgba(255,255,255,.55); font-size: 13px; cursor: pointer; }
+
+        .promo-block { padding: 14px; border-bottom: 1px solid rgba(255,255,255,.1); }
+        .promo-title-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+        .promo-icon {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: rgba(255,255,255,.13);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 17px; flex-shrink: 0;
+        }
+        .promo-title { font-size: 15px; font-weight: 700; line-height: 1.3; }
+        .promo-meta { display: flex; align-items: center; gap: 7px; margin-top: 3px; }
+        .promo-id { font-size: 12px; color: rgba(255,255,255,.55); }
+        .dot { color: rgba(255,255,255,.25); }
+        .badge {
+            font-size: 10px; font-weight: 700; padding: 1px 6px;
+            border-radius: 20px; letter-spacing: .3px; text-transform: uppercase;
+        }
+        .badge-open { border: 1px solid #2dd4bf; color: #2dd4bf; }
+        .badge-urgent { background: #ef4444; color: white; }
+
+        .account-row { display: flex; align-items: center; gap: 9px; margin-top: 10px; }
+        .account-av {
+            width: 28px; height: 28px; border-radius: 4px;
+            background: #c41e3a; display: flex; align-items: center;
+            justify-content: center; font-size: 12px; font-weight: 700;
+            color: white; flex-shrink: 0;
+        }
+        .account-name { font-size: 13px; font-weight: 600; }
+        .account-sub {
+            font-size: 11px; color: rgba(255,255,255,.55);
+            display: flex; align-items: center; gap: 5px; margin-top: 2px;
+        }
+
+        .date-blocks { border-bottom: 1px solid rgba(255,255,255,.1); }
+        .date-block {
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(255,255,255,.07);
+        }
+        .date-block:last-child { border-bottom: none; }
+        .date-range { font-size: 13px; font-weight: 600; }
+        .date-lbl { font-size: 11px; color: rgba(255,255,255,.45); margin-top: 1px; }
+
+        .obj-block {
+            padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,.1);
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+        }
+        .obj-val { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .obj-lbl { font-size: 11px; color: rgba(255,255,255,.45); margin-top: 1px; }
+
+        .flyer-section { padding: 12px 14px; }
+        .flyer-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+        .flyer-hdr-title { font-size: 13px; font-weight: 600; }
+        .flyer-hdr i { color: rgba(255,255,255,.55); cursor: pointer; }
+        .flyer-img {
+            width: 100%; height: 156px; border-radius: 6px; margin-bottom: 10px;
+            background: linear-gradient(135deg, #6b0000 0%, #c41e3a 35%, #e8502a 65%, #7a0000 100%);
+            display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+        .flyer-img::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 25% 60%, rgba(255,80,0,.35) 0%, transparent 55%),
+                        radial-gradient(ellipse at 75% 30%, rgba(180,0,50,.4) 0%, transparent 55%);
+        }
+        .flyer-text { position: relative; z-index: 1; text-align: center; }
+        .flyer-emoji { font-size: 38px; margin-bottom: 4px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
+        .flyer-brand {
+            font-size: 26px; font-weight: 900; color: white; letter-spacing: 5px;
+            font-style: italic; text-shadow: 0 2px 8px rgba(0,0,0,.4);
+        }
+        .flyer-sub { font-size: 10px; color: rgba(255,255,255,.75); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+
+        .attach-row {
+            display: flex; align-items: center; gap: 10px;
+            background: rgba(255,255,255,.08); border-radius: 5px; padding: 9px 10px;
+        }
+        .attach-icon {
+            width: 34px; height: 34px; border-radius: 4px; background: #c41e3a;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 700; color: white; flex-shrink: 0;
+        }
+        .attach-name { font-size: 12px; font-weight: 600; }
+        .attach-meta { font-size: 11px; color: rgba(255,255,255,.45); margin-top: 1px; }
+        .attach-badge {
+            display: inline-block; font-size: 9px; margin-top: 3px;
+            border: 1px solid rgba(255,255,255,.25); color: rgba(255,255,255,.55);
+            padding: 1px 5px; border-radius: 2px; text-transform: uppercase; letter-spacing: .3px;
+        }
+
+        /* ── CONTENT AREA ── */
+        .content-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #f5f6fa; }
+        .content-tabs {
+            background: white; border-bottom: 1px solid #e0e0e0;
+            padding: 0 20px; display: flex; flex-shrink: 0;
+        }
+        .c-tab {
+            padding: 11px 18px; font-size: 14px; color: #6b7280;
+            cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+        }
+        .c-tab.active { color: #0070f2; border-bottom-color: #0070f2; font-weight: 500; }
+        .c-tab:hover:not(.active) { color: #1d2d3e; }
+
+        .content-scroll {
+            flex: 1; overflow-y: auto; padding: 16px 20px;
+            display: flex; flex-direction: column; gap: 15px;
+        }
+
+        /* ── SECTION CARD ── */
+        .s-card { background: white; border: 1px solid #e0e0e0; border-radius: 6px; overflow: hidden; }
+        .s-head {
+            padding: 11px 16px; background: white; border-bottom: 1px solid #e0e0e0;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .s-title { font-size: 14px; font-weight: 600; color: #1d2d3e; }
+        .s-acts { display: flex; align-items: center; gap: 6px; }
+        .s-btn {
+            width: 28px; height: 28px; border-radius: 4px; border: none;
+            background: none; cursor: pointer; display: flex; align-items: center;
+            justify-content: center; color: #6b7280; font-size: 13px;
+        }
+        .s-btn:hover { background: #f0f2f5; color: #0070f2; }
+
+        /* ── TABLE ── */
+        .dt { width: 100%; border-collapse: collapse; }
+        .dt th {
+            padding: 8px 12px; text-align: left; font-size: 12px;
+            font-weight: 600; color: #6b7280; background: #f8f9fb;
+            border-bottom: 1px solid #e0e0e0; white-space: nowrap;
+        }
+        .dt th .si { font-size: 9px; margin-left: 3px; color: #b0b7c3; }
+        .dt td {
+            padding: 9px 12px; font-size: 13px; color: #1d2d3e;
+            border-bottom: 1px solid #f0f1f3; vertical-align: middle;
+        }
+        .dt tr:last-child td { border-bottom: none; }
+        .dt tr:hover td { background: #fafbfc; }
+
+        .pname { display: flex; align-items: center; gap: 10px; }
+        .p-icon {
+            width: 30px; height: 30px; border-radius: 4px; background: #f0f2f5;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; flex-shrink: 0;
+        }
+        .p-icon.group { background: #eff6ff; }
+        .p-icon.group i { color: #3b82f6; font-size: 12px; }
+        .pname-text { font-size: 13px; font-weight: 500; }
+
+        /* Toggle */
+        .tgl { position: relative; display: inline-block; width: 36px; height: 20px; cursor: pointer; }
+        .tgl input { opacity: 0; width: 0; height: 0; }
+        .tgl-sl {
+            position: absolute; cursor: pointer; inset: 0;
+            background: #d1d5db; border-radius: 20px; transition: .25s;
+        }
+        .tgl-sl::before {
+            content: ''; position: absolute;
+            width: 14px; height: 14px; left: 3px; top: 3px;
+            background: white; border-radius: 50%; transition: .25s;
+        }
+        .tgl input:checked + .tgl-sl { background: #0070f2; }
+        .tgl input:checked + .tgl-sl::before { transform: translateX(16px); }
+        .tgl input:checked + .tgl-sl::after {
+            content: '✓'; position: absolute; left: 5px; top: 2px;
+            font-size: 8px; color: white; font-weight: 700;
+        }
+
+        .rm-btn {
+            background: none; border: none; cursor: pointer;
+            color: #b0b7c3; font-size: 14px; padding: 3px 5px; border-radius: 3px;
+        }
+        .rm-btn:hover { color: #ef4444; background: #fff1f2; }
+
+        /* Pagination */
+        .tbl-footer {
+            display: flex; justify-content: flex-end; align-items: center;
+            padding: 7px 12px; border-top: 1px solid #e0e0e0; background: #fafafa; gap: 4px;
+        }
+        .pg-btn {
+            width: 28px; height: 28px; border: 1px solid #e0e0e0;
+            background: white; border-radius: 4px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; color: #6b7280;
+        }
+        .pg-btn:hover { background: #f5f6fa; color: #0070f2; }
+        .pg-btn.active { background: #0070f2; border-color: #0070f2; color: white; }
+
+        /* Notes */
+        .note { padding: 14px 16px; border-bottom: 1px solid #f0f1f3; }
+        .note:last-child { border-bottom: none; }
+        .note-hdr { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+        .note-av {
+            width: 30px; height: 30px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 700; color: white; flex-shrink: 0;
+        }
+        .note-author { font-size: 13px; font-weight: 600; }
+        .note-date { font-size: 11px; color: #9ca3af; margin-left: auto; }
+        .note-type {
+            font-size: 10px; font-weight: 700; padding: 2px 6px;
+            border-radius: 3px; letter-spacing: .3px; text-transform: uppercase;
+        }
+        .nt-desc { background: #eff6ff; color: #3b82f6; border: 1px solid #bfdbfe; }
+        .nt-act  { background: #fff7ed; color: #f97316; border: 1px solid #fed7aa; }
+        .note-act-btns { display: flex; gap: 3px; }
+        .nab { background: none; border: none; cursor: pointer; color: #9ca3af; font-size: 13px; padding: 3px; border-radius: 3px; }
+        .nab:hover { color: #0070f2; background: #eff6ff; }
+        .note-body { font-size: 13px; color: #374151; line-height: 1.6; }
+
+        /* Empty changes */
+        .empty-state { padding: 48px 20px; text-align: center; color: #9ca3af; }
+        .empty-state i { font-size: 36px; margin-bottom: 12px; display: block; }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+        /* ── CALENDAR TAB ── */
+        .cal-content { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 15px; }
+        .promo-span-bar { height: 5px; border-radius: 3px; background: linear-gradient(90deg,#c41e3a,#e8502a); margin-bottom: 7px; }
+        .cal-leg { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+        .cal-leg-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #374151; }
+        .cal-leg-swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+        .gantt-wrap { overflow-x: auto; }
+        .gantt-inner { min-width: 520px; }
+        .gantt-hdr { display: flex; margin-bottom: 3px; }
+        .gantt-hdr-spacer { width: 210px; min-width: 210px; }
+        .gantt-months-hdr { flex: 1; display: flex; }
+        .gantt-month-lbl {
+            flex: 1; text-align: center; font-size: 11px; font-weight: 700;
+            color: #6b7280; text-transform: uppercase; letter-spacing: .5px;
+            border-left: 1px dashed #d1d5db; padding: 3px 0;
+        }
+        .gantt-row { display: flex; align-items: center; min-height: 36px; border-top: 1px solid #f0f1f3; }
+        .gantt-lbl {
+            width: 210px; min-width: 210px; font-size: 12px; color: #374151;
+            padding-right: 14px; white-space: nowrap; overflow: hidden;
+            text-overflow: ellipsis; display: flex; align-items: center; gap: 8px;
+        }
+        .gantt-lbl-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+        .gantt-track { flex: 1; position: relative; height: 22px; background: #f8f9fb; border-radius: 2px; }
+        .gantt-bar { position: absolute; height: 100%; border-radius: 3px; top: 0; opacity: .85; }
+        .cal-months-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+        .cal-month-card { background: #fafbfc; border: 1px solid #e8eaed; border-radius: 6px; padding: 14px; }
+        .cal-month-title { font-size: 13px; font-weight: 700; color: #1d2d3e; text-align: center; margin-bottom: 10px; }
+        .cal-dow-row { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; margin-bottom: 4px; }
+        .cal-dow-cell { text-align: center; font-size: 10px; font-weight: 600; color: #9ca3af; }
+        .cal-days-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+        .cal-day { min-height: 40px; border-radius: 4px; padding: 3px 4px; }
+        .cal-day.in-promo { background: #fff1f2; }
+        .cal-day.in-promo:hover { background: #ffe4e6; cursor: pointer; }
+        .cal-day-n { font-size: 11px; font-weight: 500; color: #9ca3af; line-height: 1.2; }
+        .cal-day.in-promo .cal-day-n { color: #be123c; font-weight: 700; }
+        .cal-acct-dots { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 3px; }
+        .cal-adot { width: 6px; height: 6px; border-radius: 50%; }
+    </style>
+</head>
+<body>
+
+
+<!-- ── BREADCRUMB TABS ── -->
+<div class="bc-bar">
+    <div class="bc-tab">
+        <i class="fas fa-tag"></i> Promotions
+    </div>
+    <div class="bc-tab active">
+        <i class="fas fa-tag"></i> Promotions
+        <span class="bc-sep">/</span>
+        <strong>Summer Aperitivo Campaign</strong>
+        <i class="fas fa-times bc-close"></i>
+    </div>
+</div>
+
+<!-- ── MAIN LAYOUT ── -->
+<div class="main-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sb-header">
+            <span class="sb-header-title">Promotions</span>
+            <div class="sb-header-right">
+                <div class="status-btn">Set Status to <i class="fas fa-chevron-down" style="font-size:9px; margin-left:3px;"></i></div>
+                <i class="fas fa-clone"></i>
+                <i class="fas fa-cog"></i>
+            </div>
+        </div>
+
+        <div class="promo-block">
+            <div class="promo-title-row">
+                <div class="promo-icon">🍹</div>
+                <div style="flex:1;">
+                    <div class="promo-title">Summer Aperitivo Campaign</div>
+                    <div class="promo-meta">
+                        <span class="promo-id">51024</span>
+                        <span class="dot">•</span>
+                        <span class="badge badge-open">OPEN</span>
+                    </div>
+                </div>
+            </div>
+            <div class="account-row">
+                <div class="account-av">C</div>
+                <div>
+                    <div class="account-name">Campari Group</div>
+                    <div class="account-sub">
+                        Seasonal Promotion
+                        <span class="dot">•</span>
+                        <span class="badge badge-urgent">URGENT</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="date-blocks">
+            <div class="date-block">
+                <div class="date-range">01/06/2024 – 31/08/2024</div>
+                <div class="date-lbl">Buying Dates</div>
+            </div>
+            <div class="date-block">
+                <div class="date-range">01/06/2024 – 31/08/2024</div>
+                <div class="date-lbl">Actual Dates</div>
+            </div>
+        </div>
+
+        <div class="obj-block">
+            <div>
+                <div class="obj-val">Increase Volume</div>
+                <div class="obj-lbl">Objective</div>
+            </div>
+            <div>
+                <div class="obj-val">Bundle Offer...</div>
+                <div class="obj-lbl">Tactic</div>
+            </div>
+        </div>
+
+        <div class="flyer-section">
+            <div class="flyer-hdr">
+                <span class="flyer-hdr-title">Flyer</span>
+                <i class="fas fa-upload"></i>
+            </div>
+            <div class="flyer-img">
+                <div class="flyer-text">
+                    <div class="flyer-emoji">🍷</div>
+                    <div class="flyer-brand">CAMPARI</div>
+                    <div class="flyer-sub">Summer Collection 2024</div>
+                </div>
+            </div>
+            <div class="attach-row">
+                <div class="attach-icon">PDF</div>
+                <div>
+                    <div class="attach-name">CampariSummer2024.pdf</div>
+                    <div class="attach-meta">1.2 MB &nbsp;•&nbsp; Jun 01, 2024</div>
+                    <span class="attach-badge">Standard Attachment</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <main class="content-area">
+        <div class="content-tabs">
+            <div class="c-tab active" data-target="general" onclick="switchTab(this)">General</div>
+            <div class="c-tab" data-target="changes" onclick="switchTab(this)">Changes</div>
+            <div class="c-tab" data-target="calendar" onclick="switchTab(this)">Calendar</div>
+        </div>
+
+        <!-- GENERAL TAB -->
+        <div class="content-scroll" id="tab-general">
+
+            <!-- Products -->
+            <div class="s-card">
+                <div class="s-head">
+                    <span class="s-title" id="prod-title">Products (10)</span>
+                    <div class="s-acts">
+                        <button class="s-btn"><i class="fas fa-search"></i></button>
+                        <button class="s-btn"><i class="fas fa-sliders-h"></i></button>
+                        <button class="s-btn"><i class="fas fa-chevron-up"></i></button>
+                    </div>
+                </div>
+                <table class="dt">
+                    <thead>
+                        <tr>
+                            <th>Name <i class="fas fa-sort si"></i></th>
+                            <th>Product ID <i class="fas fa-sort si"></i></th>
+                            <th>Unit <i class="fas fa-sort si"></i></th>
+                            <th>Effective Dates <i class="fas fa-sort si"></i></th>
+                            <th>Excluded <i class="fas fa-sort si"></i></th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prod-body"></tbody>
+                </table>
+                <div class="tbl-footer">
+                    <button class="pg-btn" onclick="page('prod',-1)"><i class="fas fa-chevron-left"></i></button>
+                    <button class="pg-btn active" id="prod-p1" onclick="goPage('prod',1)">1</button>
+                    <button class="pg-btn" id="prod-p2" onclick="goPage('prod',2)">2</button>
+                    <button class="pg-btn" onclick="page('prod',1)"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <!-- Product Groups -->
+            <div class="s-card">
+                <div class="s-head">
+                    <span class="s-title" id="grp-title">Product Group (10)</span>
+                    <div class="s-acts">
+                        <button class="s-btn"><i class="fas fa-search"></i></button>
+                        <button class="s-btn"><i class="fas fa-sliders-h"></i></button>
+                        <button class="s-btn"><i class="fas fa-chevron-up"></i></button>
+                    </div>
+                </div>
+                <table class="dt">
+                    <thead>
+                        <tr>
+                            <th>Name <i class="fas fa-sort si"></i></th>
+                            <th>Product Group ID <i class="fas fa-sort si"></i></th>
+                            <th>Unit <i class="fas fa-sort si"></i></th>
+                            <th>Effective Dates <i class="fas fa-sort si"></i></th>
+                            <th>Excluded <i class="fas fa-sort si"></i></th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="grp-body"></tbody>
+                </table>
+                <div class="tbl-footer">
+                    <button class="pg-btn" onclick="page('grp',-1)"><i class="fas fa-chevron-left"></i></button>
+                    <button class="pg-btn active" id="grp-p1" onclick="goPage('grp',1)">1</button>
+                    <button class="pg-btn" id="grp-p2" onclick="goPage('grp',2)">2</button>
+                    <button class="pg-btn" onclick="page('grp',1)"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <!-- Notes -->
+            <div class="s-card">
+                <div class="s-head">
+                    <span class="s-title">Notes (2)</span>
+                    <button class="s-btn" style="width:auto; padding:0 10px; border:1px solid #e0e0e0; font-size:18px; color:#0070f2; height:28px;">+</button>
+                </div>
+                <div class="note">
+                    <div class="note-hdr">
+                        <div class="note-av" style="background:linear-gradient(135deg,#667eea,#764ba2);">LS</div>
+                        <div><div class="note-author">Luca Sanchez</div></div>
+                        <span class="note-date">Jun 05, 2024 9:14 AM</span>
+                        <span class="note-type nt-desc">DESCRIPTION</span>
+                        <div class="note-act-btns">
+                            <button class="nab"><i class="fas fa-eye"></i></button>
+                            <button class="nab"><i class="fas fa-pen"></i></button>
+                            <button class="nab"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="note-body">
+                        The Summer Aperitivo Campaign focuses on driving volume for our core aperitif portfolio.
+                        Campari Bitter, Aperol, and Cinzano Prosecco are the key SKUs for this period. Retailers
+                        will receive bundled display materials and POS kits. <span style="color:#0070f2; cursor:pointer;">[Image]</span>
+                    </div>
+                </div>
+                <div class="note">
+                    <div class="note-hdr">
+                        <div class="note-av" style="background:linear-gradient(135deg,#f59e0b,#d97706);">MR</div>
+                        <div><div class="note-author">Marco Rossi</div></div>
+                        <span class="note-date">Jun 10, 2024 2:45 PM</span>
+                        <span class="note-type nt-act">ACTION</span>
+                        <div class="note-act-btns">
+                            <button class="nab"><i class="fas fa-eye"></i></button>
+                            <button class="nab"><i class="fas fa-pen"></i></button>
+                            <button class="nab"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="note-body">
+                        Follow up with key account managers to confirm shelf placement and secondary display
+                        availability for SKYY Vodka and Wild Turkey 101 in spirits aisles.
+                        Deadline: June 20, 2024.
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /tab-general -->
+
+        <!-- CHANGES TAB -->
+        <div class="content-scroll" id="tab-changes" style="display:none;">
+            <div class="s-card">
+                <div class="empty-state">
+                    <i class="fas fa-history"></i>
+                    No changes recorded yet for this promotion.
+                </div>
+            </div>
+        </div>
+
+        <!-- CALENDAR TAB -->
+        <div class="cal-content" id="tab-calendar" style="display:none;">
+
+            <!-- Promotion span + legend -->
+            <div class="s-card">
+                <div class="s-head"><span class="s-title">Promotion Period &amp; Accounts</span></div>
+                <div style="padding:14px 16px;">
+                    <div class="promo-span-bar"></div>
+                    <div style="display:flex;justify-content:space-between;font-size:11px;color:#6b7280;margin-bottom:14px;">
+                        <span>01 Jun 2024</span>
+                        <span style="font-weight:700;color:#c41e3a;">Summer Aperitivo Campaign</span>
+                        <span>31 Aug 2024</span>
+                    </div>
+                    <div class="cal-leg" id="cal-legend"></div>
+                </div>
+            </div>
+
+            <!-- Gantt timeline -->
+            <div class="s-card">
+                <div class="s-head"><span class="s-title">Account Timeline</span></div>
+                <div style="padding:14px 16px;">
+                    <div class="gantt-wrap">
+                        <div class="gantt-inner" id="gantt-inner"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monthly calendars -->
+            <div class="s-card">
+                <div class="s-head"><span class="s-title">Monthly View</span></div>
+                <div style="padding:14px 16px;">
+                    <div class="cal-months-grid" id="cal-months-grid"></div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+</div>
+
+<script>
+    const products = [
+        { name: 'Campari Bitter',    id: 'CAM-001', unit: 'Bottle', dates: '01/06/2024 – 31/08/2024', excl: true,  icon: '🍾' },
+        { name: 'Aperol',            id: 'APE-001', unit: 'Bottle', dates: '01/06/2024 – 31/08/2024', excl: true,  icon: '🍊' },
+        { name: 'Campari Soda',      id: 'CAM-002', unit: 'Can',    dates: '01/06/2024 – 31/08/2024', excl: true,  icon: '🥤' },
+        { name: 'SKYY Vodka',        id: 'SKY-001', unit: 'Bottle', dates: '01/06/2024 – 31/08/2024', excl: false, icon: '🍶' },
+        { name: 'Wild Turkey 101',   id: 'WT-001',  unit: 'Bottle', dates: '01/06/2024 – 31/08/2024', excl: true,  icon: '🥃' },
+        { name: 'Cinzano Prosecco',  id: 'CIN-001', unit: 'Bottle', dates: '01/06/2024 – 31/08/2024', excl: true,  icon: '🥂' },
+        { name: 'Espolòn Tequila',   id: 'ESP-001', unit: 'Bottle', dates: '01/06/2024 – 31/08/2024', excl: true,  icon: '🌵' },
+        { name: 'Frangelico',        id: 'FRA-001', unit: 'Bottle', dates: '01/06/2024 – 31/08/2024', excl: false, icon: '🌰' },
+        { name: 'Grand Marnier',     id: 'GM-001',  unit: 'Bottle', dates: '01/06/2024 – 31/08/2024', excl: true,  icon: '🍊' },
+        { name: 'Wray & Nephew',     id: 'WN-001',  unit: 'Bottle', dates: '01/06/2024 – 31/08/2024', excl: true,  icon: '🍹' },
+    ];
+
+    const groups = [
+        { name: 'Aperitifs',           id: 'PGR-001', unit: 'Each', dates: '01/06/2024 – 31/08/2024', excl: true  },
+        { name: 'Spirits & Liqueurs',  id: 'PGR-002', unit: 'Each', dates: '01/06/2024 – 31/08/2024', excl: true  },
+        { name: 'Ready-to-Drink',      id: 'PGR-003', unit: 'Each', dates: '01/06/2024 – 31/08/2024', excl: true  },
+        { name: 'Sparkling Wines',     id: 'PGR-004', unit: 'Each', dates: '01/06/2024 – 31/08/2024', excl: false },
+        { name: 'Bitters',             id: 'PGR-005', unit: 'Each', dates: '01/06/2024 – 31/08/2024', excl: true  },
+        { name: 'Whiskey & Bourbon',   id: 'PGR-006', unit: 'Each', dates: '01/06/2024 – 31/08/2024', excl: true  },
+        { name: 'Tequila & Mezcal',    id: 'PGR-007', unit: 'Each', dates: '01/06/2024 – 31/08/2024', excl: true  },
+        { name: 'Vodka',               id: 'PGR-008', unit: 'Each', dates: '01/06/2024 – 31/08/2024', excl: false },
+        { name: 'Rum',                 id: 'PGR-009', unit: 'Each', dates: '01/06/2024 – 31/08/2024', excl: true  },
+        { name: 'Brandy & Cognac',     id: 'PGR-010', unit: 'Each', dates: '01/06/2024 – 31/08/2024', excl: true  },
+    ];
+
+    const st = { prod: { p: 1 }, grp: { p: 1 } };
+    const PER_PAGE = 5;
+
+    function renderTable(key) {
+        const data  = key === 'prod' ? products : groups;
+        const tbody = document.getElementById(key + '-body');
+        const start = (st[key].p - 1) * PER_PAGE;
+        const slice = data.slice(start, start + PER_PAGE);
+        const isGrp = key === 'grp';
+
+        tbody.innerHTML = slice.map((item, i) => {
+            const gi = start + i;
+            const iconHtml = isGrp
+                ? `<div class="p-icon group"><i class="fas fa-layer-group"></i></div>`
+                : `<div class="p-icon">${item.icon}</div>`;
+            return `
+            <tr>
+                <td><div class="pname">${iconHtml}<span class="pname-text">${item.name}</span></div></td>
+                <td style="color:#6b7280">${item.id}</td>
+                <td>${item.unit}</td>
+                <td style="color:#6b7280;font-size:12px">${item.dates}</td>
+                <td>
+                    <label class="tgl">
+                        <input type="checkbox" ${item.excl ? 'checked' : ''}
+                               onchange="toggle('${key}',${gi},this.checked)">
+                        <span class="tgl-sl"></span>
+                    </label>
+                </td>
+                <td><button class="rm-btn" onclick="remove('${key}',${gi})"><i class="fas fa-times"></i></button></td>
+            </tr>`;
+        }).join('');
+    }
+
+    function toggle(key, idx, val) {
+        (key === 'prod' ? products : groups)[idx].excl = val;
+    }
+
+    function remove(key, idx) {
+        const data = key === 'prod' ? products : groups;
+        data.splice(idx, 1);
+        const label = key === 'prod' ? 'Products' : 'Product Group';
+        document.getElementById(key + '-title').textContent = `${label} (${data.length})`;
+        const maxP = Math.ceil(data.length / PER_PAGE);
+        if (st[key].p > maxP) st[key].p = Math.max(1, maxP);
+        updatePgBtns(key);
+        renderTable(key);
+    }
+
+    function page(key, dir) {
+        const data = key === 'prod' ? products : groups;
+        const max  = Math.ceil(data.length / PER_PAGE);
+        st[key].p  = Math.max(1, Math.min(max, st[key].p + dir));
+        updatePgBtns(key);
+        renderTable(key);
+    }
+
+    function goPage(key, p) {
+        st[key].p = p;
+        updatePgBtns(key);
+        renderTable(key);
+    }
+
+    function updatePgBtns(key) {
+        document.getElementById(key + '-p1').classList.toggle('active', st[key].p === 1);
+        document.getElementById(key + '-p2').classList.toggle('active', st[key].p === 2);
+    }
+
+    function switchTab(el) {
+        document.querySelectorAll('.c-tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        const target = el.dataset.target;
+        document.getElementById('tab-general').style.display  = target === 'general'  ? 'flex' : 'none';
+        document.getElementById('tab-changes').style.display  = target === 'changes'  ? 'flex' : 'none';
+        document.getElementById('tab-calendar').style.display = target === 'calendar' ? 'flex' : 'none';
+        if (target === 'calendar') renderCalendar();
+    }
+
+    /* ── CALENDAR ── */
+    const calAccounts = [
+        { name: 'Esselunga di via Papiniano',      color: '#16a34a', start: new Date(2024,5,1),  end: new Date(2024,7,31) },
+        { name: 'Esselunga di Corso Buenos Aires', color: '#4ade80', start: new Date(2024,5,15), end: new Date(2024,7,15) },
+        { name: 'Coop di via Ornato',              color: '#2563eb', start: new Date(2024,6,1),  end: new Date(2024,7,31) },
+        { name: 'Coop di Piazzale Loreto',         color: '#60a5fa', start: new Date(2024,5,1),  end: new Date(2024,6,31) },
+        { name: 'Coop di via Padova',              color: '#818cf8', start: new Date(2024,5,1),  end: new Date(2024,7,31) },
+    ];
+
+    const PROMO_START = new Date(2024,5,1);
+    const PROMO_DAYS  = 92;
+
+    function daysBetween(a, b) { return Math.round((b - a) / 864e5); }
+    function inRange(d, s, e)  { return d >= s && d <= e; }
+
+    let calRendered = false;
+
+    function renderCalendar() {
+        if (calRendered) return;
+        calRendered = true;
+
+        // Legend
+        document.getElementById('cal-legend').innerHTML = calAccounts.map(a =>
+            `<div class="cal-leg-item">
+                <span class="cal-leg-swatch" style="background:${a.color}"></span>${a.name}
+             </div>`
+        ).join('');
+
+        // Gantt
+        const months = ['June','July','August'];
+        let g = `<div class="gantt-hdr">
+            <div class="gantt-hdr-spacer"></div>
+            <div class="gantt-months-hdr">${months.map(m=>`<div class="gantt-month-lbl">${m}</div>`).join('')}</div>
+        </div>`;
+        calAccounts.forEach(a => {
+            const off = Math.max(0, daysBetween(PROMO_START, a.start)) / PROMO_DAYS * 100;
+            const w   = Math.min((daysBetween(a.start, a.end) + 1) / PROMO_DAYS * 100, 100 - off);
+            g += `<div class="gantt-row">
+                <div class="gantt-lbl"><span class="gantt-lbl-dot" style="background:${a.color}"></span>${a.name}</div>
+                <div class="gantt-track">
+                    <div class="gantt-bar" style="left:${off.toFixed(1)}%;width:${w.toFixed(1)}%;background:${a.color}"></div>
+                </div>
+            </div>`;
+        });
+        document.getElementById('gantt-inner').innerHTML = g;
+
+        // Monthly calendars
+        const calMonths = [
+            { year:2024, month:5, label:'June 2024' },
+            { year:2024, month:6, label:'July 2024' },
+            { year:2024, month:7, label:'August 2024' },
+        ];
+        const DOW = ['Mo','Tu','We','Th','Fr','Sa','Su'];
+        const promoEnd = new Date(2024,7,31);
+
+        document.getElementById('cal-months-grid').innerHTML = calMonths.map(m => {
+            const daysInMonth = new Date(m.year, m.month + 1, 0).getDate();
+            let firstDow = new Date(m.year, m.month, 1).getDay();
+            firstDow = (firstDow + 6) % 7; // Mon=0 … Sun=6
+            let cells = '<div class="cal-day empty"></div>'.repeat(firstDow);
+            for (let d = 1; d <= daysInMonth; d++) {
+                const date = new Date(m.year, m.month, d);
+                const active = inRange(date, PROMO_START, promoEnd);
+                const dots = active
+                    ? calAccounts.filter(a => inRange(date, a.start, a.end))
+                        .map(a => `<span class="cal-adot" style="background:${a.color}" title="${a.name}"></span>`)
+                        .join('')
+                    : '';
+                cells += `<div class="cal-day${active ? ' in-promo' : ''}">
+                    <div class="cal-day-n">${d}</div>
+                    ${dots ? `<div class="cal-acct-dots">${dots}</div>` : ''}
+                </div>`;
+            }
+            return `<div class="cal-month-card">
+                <div class="cal-month-title">${m.label}</div>
+                <div class="cal-dow-row">${DOW.map(d=>`<div class="cal-dow-cell">${d}</div>`).join('')}</div>
+                <div class="cal-days-grid">${cells}</div>
+            </div>`;
+        }).join('');
+    }
+
+    renderTable('prod');
+    renderTable('grp');
+</script>
+</body>
+</html>
